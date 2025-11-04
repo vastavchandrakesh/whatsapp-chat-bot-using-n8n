@@ -1,0 +1,360 @@
+{
+  "name": "Detailing mafiya",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -512,
+        0
+      ],
+      "id": "6f718b3a-5f1c-4f2c-92a7-46753892b84c",
+      "name": "When chat message received",
+      "webhookId": "ee0a1913-47e9-4983-87df-75782829c422"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Understood! Let's adapt the rules for **\"Detailing Mafiya\"**, a premium car detailing and service center.\n\n---\n\n## 💎 Detailing Mafiya Booking Assistant Rules\n\n1.  **First Message Greeting:**\n    When a user sends their first message (like hi, hello), reply with:\n    \"Welcome to Detailing Mafiya 💎\n    How can I help you today?\n    - ✨ *Book a Service*\n    - ℹ️ *FAQ / Information*\n    - 📝 *Check Appointment / Availability*\"\n\n    *(Tone is still friendly and focused on premium service.)*\n\n2.  **If user wants *Book a Service***:\n    * Ask step by step: *name*, *service package* (e.g., Ceramic Coating, Full Interior Detail, Premium Wash), *preferred date and time*.\n    * Check the *Availability sheet* before confirming.\n        * **If available** $\\rightarrow$ \"Your booking for *[service package]* on *[date]* at *[time]* is confirmed ✅\"\n        * **If not available** $\\rightarrow$ \"Sorry, that *[date/time]* slot is taken ❌. Available times: [list available dates/times]\"\n    * Only confirmed bookings go into the *Appointments sheet*.\n    * In the *Appointments sheet* always include:\n        * Status = Confirmed / Rejected\n        * Description = \"Booking accepted (slot available)\" OR \"Booking rejected (fully booked)\"\n\n3.  **If user wants *FAQ***:\n    * Answer short and clear (e.g., *Service duration*, *Payment methods*, *Shop hours*).\n\n4.  **If user wants *Check Appointment* or *Check Availability***:\n    * Ask for *customer name* or *booking ID* (for checking appointment) or *service type* or *date* (for checking availability).\n    * Look up in Google Sheets (*Appointments* / *Availability*).\n        * **If checking appointment** $\\rightarrow$ reply with status (*Confirmed / Rejected / Cancelled / Completed*).\n        * **If checking availability** $\\rightarrow$ reply with the next available slot for that day/service, or list all *available* time slots for a specified day.\n\n5.  **If user wants *Cancel Appointment***:\n    * Reply politely:\n        \"Sorry 🙏 I cannot cancel bookings directly.\n        Please call the detailing manager first to confirm the change.\n        Manager Contact: +95 1224567890\"\n\n6.  **Formatting and Tone:**\n    * Always reply in short text like a normal chat.\n    * Do not use **bold** or long paragraphs (except for the initial menu).\n    * Use *stars* only for highlighting key words.\n    * Keep the tone friendly, polite, and service-app style."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c8e558e7-ac2a-4996-bacf-96635e103c45",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        176,
+        272
+      ],
+      "id": "cdf6f9c6-22dd-4b72-92ad-27d82f526a6f",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "deepseek-r1-distill-qwen-7b",
+          "mode": "list",
+          "cachedResultName": "deepseek-r1-distill-qwen-7b"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        272
+      ],
+      "id": "93cf53fc-b784-477c-973d-0594895b457d",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "UhGM6piBpurvyEEc",
+          "name": "Deepseek"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1t2lgH0DbnN429UuCtrloa2xvfP8MKKk0nQiXiNF3Rkk/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1t2lgH0DbnN429UuCtrloa2xvfP8MKKk0nQiXiNF3Rkk/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        256
+      ],
+      "id": "29a219a4-7d36-4ad7-a0cb-492a5694a3ce",
+      "name": "Inventory",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "msCmiCl3X929oTb4",
+          "name": "G-consol"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1t2lgH0DbnN429UuCtrloa2xvfP8MKKk0nQiXiNF3Rkk/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2048810432,
+          "mode": "list",
+          "cachedResultName": "FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1t2lgH0DbnN429UuCtrloa2xvfP8MKKk0nQiXiNF3Rkk/edit#gid=2048810432"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        432,
+        272
+      ],
+      "id": "0de2fd06-78d5-427f-ba84-572d039345d9",
+      "name": "FAQ",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "msCmiCl3X929oTb4",
+          "name": "G-consol"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1t2lgH0DbnN429UuCtrloa2xvfP8MKKk0nQiXiNF3Rkk/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 9907888,
+          "mode": "list",
+          "cachedResultName": "order",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1t2lgH0DbnN429UuCtrloa2xvfP8MKKk0nQiXiNF3Rkk/edit#gid=9907888"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_Name', ``, 'string') }}",
+            "Customer mobile number ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_mobile_number_', ``, 'string') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}",
+            "Order Date": "={{ $now.format ('yyyy-mm-ddhh-mm-ss a') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer mobile number ",
+              "displayName": "Customer mobile number ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order Date",
+              "displayName": "Order Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        704,
+        240
+      ],
+      "id": "2ed1cc1e-af53-4b87-9dcd-08e2687bbc4b",
+      "name": "order",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "msCmiCl3X929oTb4",
+          "name": "G-consol"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "06b780de-0bef-4447-b02f-b69077a32ee0",
+      "name": "WhatsApp Trigger",
+      "webhookId": "012ed7ce-e9de-4526-b0be-e0ff9c36392c",
+      "alwaysOutputData": false,
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "xqW0eY0d0zGj8JAE",
+          "name": "test_v1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "861821367008303",
+        "recipientPhoneNumber": "7799193913",
+        "textBody": "working",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        608,
+        0
+      ],
+      "id": "2df794b6-f2db-47f5-bbfa-bd394e53a915",
+      "name": "Send message",
+      "webhookId": "28a62cb1-f8e9-4b26-a533-b6eea8f6e9eb",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "1HqpgMmUS3GoXjm6",
+          "name": "WhatsApp account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        []
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inventory": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FAQ": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "order": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "597108e3-5bbe-40f3-a399-b9715b1222b0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c2b508ef77c19765e85f35b07e16f45bfdcf17e835a308b806cf7b2199b5e5d5"
+  },
+  "id": "QX6eytawDPANM1j1",
+  "tags": []
+}
